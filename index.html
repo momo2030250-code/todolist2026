@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منظّم وقتي</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #f59e0b;
+      --danger: #dc2626;
+      --border: #e5e7eb;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 10% 20%, #dbeafe 0, transparent 35%),
+        radial-gradient(circle at 90% 10%, #ccfbf1 0, transparent 30%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .hero {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      color: var(--primary-dark);
+    }
+
+    .date {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    h2 {
+      margin-bottom: 12px;
+      font-size: 1.2rem;
+      color: var(--primary-dark);
+    }
+
+    .task-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    li {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .task-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .done .task-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .timer-box {
+      text-align: center;
+    }
+
+    .timer {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin: 16px 0;
+      color: var(--primary-dark);
+    }
+
+    .mode {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .timer-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #111827;
+    }
+
+    .stats {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    @media (max-width: 850px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="card hero">
+      <h1>منظّم وقتي</h1>
+      <p class="date" id="todayDate"></p>
+    </section>
+
+    <section class="card">
+      <h2>المهام اليومية</h2>
+      <form class="task-form" id="taskForm">
+        <input id="taskInput" type="text" placeholder="اكتب مهمة جديدة..." />
+        <button class="btn-primary" type="submit">إضافة</button>
+      </form>
+      <ul id="taskList"></ul>
+    </section>
+
+    <section class="card timer-box">
+      <h2>مؤقت بومودورو</h2>
+      <p class="mode" id="timerMode">جلسة تركيز (25 دقيقة)</p>
+      <div class="timer" id="timer">25:00</div>
+      <div class="timer-actions">
+        <button class="btn-primary" id="startBtn">بدء</button>
+        <button class="btn-accent" id="pauseBtn">إيقاف</button>
+        <button class="btn-danger" id="resetBtn">إعادة</button>
+      </div>
+      <p class="stats" id="sessionsCount">جلسات مكتملة اليوم: 0</p>
+    </section>
+  </main>
+
+  <script>
+    const todayDate = document.getElementById("todayDate");
+    const taskForm = document.getElementById("taskForm");
+    const taskInput = document.getElementById("taskInput");
+    const taskList = document.getElementById("taskList");
+    const timerEl = document.getElementById("timer");
+    const timerMode = document.getElementById("timerMode");
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const sessionsCount = document.getElementById("sessionsCount");
+
+    const focusSeconds = 25 * 60;
+    const breakSeconds = 5 * 60;
+    let secondsLeft = focusSeconds;
+    let intervalId = null;
+    let isFocusMode = true;
+    let completedSessions = 0;
+
+    const storageKey = "timeOrganizerTasks";
+
+    function formatDate() {
+      const now = new Date();
+      todayDate.textContent = now.toLocaleDateString("ar-EG", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    function formatTime(totalSeconds) {
+      const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+      const seconds = String(totalSeconds % 60).padStart(2, "0");
+      return minutes + ":" + seconds;
+    }
+
+    function updateTimerUI() {
+      timerEl.textContent = formatTime(secondsLeft);
+      timerMode.textContent = isFocusMode
+        ? "جلسة تركيز (25 دقيقة)"
+        : "استراحة قصيرة (5 دقائق)";
+      sessionsCount.textContent = "جلسات مكتملة اليوم: " + completedSessions;
+    }
+
+    function switchMode() {
+      if (isFocusMode) {
+        completedSessions += 1;
+        isFocusMode = false;
+        secondsLeft = breakSeconds;
+      } else {
+        isFocusMode = true;
+        secondsLeft = focusSeconds;
+      }
+      updateTimerUI();
+    }
+
+    function startTimer() {
+      if (intervalId) return;
+      intervalId = setInterval(() => {
+        secondsLeft -= 1;
+        if (secondsLeft <= 0) {
+          clearInterval(intervalId);
+          intervalId = null;
+          switchMode();
+          alert(isFocusMode ? "العودة للتركيز" : "أحسنت! وقت استراحة");
+        }
+        updateTimerUI();
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(intervalId);
+      intervalId = null;
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      isFocusMode = true;
+      secondsLeft = focusSeconds;
+      updateTimerUI();
+    }
+
+    function loadTasks() {
+      const raw = localStorage.getItem(storageKey);
+      return raw ? JSON.parse(raw) : [];
+    }
+
+    function saveTasks(tasks) {
+      localStorage.setItem(storageKey, JSON.stringify(tasks));
+    }
+
+    function renderTasks() {
+      const tasks = loadTasks();
+      taskList.innerHTML = "";
+
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        if (task.done) li.classList.add("done");
+
+        const left = document.createElement("div");
+        left.className = "task-left";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.done;
+        checkbox.addEventListener("change", () => {
+          const current = loadTasks();
+          current[index].done = checkbox.checked;
+          saveTasks(current);
+          renderTasks();
+        });
+
+        const text = document.createElement("span");
+        text.className = "task-text";
+        text.textContent = task.text;
+
+        left.appendChild(checkbox);
+        left.appendChild(text);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn-danger";
+        delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", () => {
+          const current = loadTasks();
+          current.splice(index, 1);
+          saveTasks(current);
+          renderTasks();
+        });
+
+        li.appendChild(left);
+        li.appendChild(delBtn);
+        taskList.appendChild(li);
+      });
+    }
+
+    taskForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const text = taskInput.value.trim();
+      if (!text) return;
+      const tasks = loadTasks();
+      tasks.push({ text, done: false });
+      saveTasks(tasks);
+      taskInput.value = "";
+      renderTasks();
+    });
+
+    startBtn.addEventListener("click", startTimer);
+    pauseBtn.addEventListener("click", pauseTimer);
+    resetBtn.addEventListener("click", resetTimer);
+
+    formatDate();
+    updateTimerUI();
+    renderTasks();
+  </script>
+</body>
+</html>
